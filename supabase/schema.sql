@@ -63,8 +63,10 @@ create table if not exists public.partidos (
   equipo_b_id              uuid not null references public.equipos (id) on delete restrict,
   goles_a                  integer not null default 0 check (goles_a >= 0),
   goles_b                  integer not null default 0 check (goles_b >= 0),
-  estado                   text not null default 'Programado'
-                             check (estado in ('Programado', 'En juego', 'Finalizado')),
+  estado                   text not null default 'programado'
+                             check (estado in ('programado', 'en_juego', 'finalizado')),
+  -- Publicación diferida: solo cuando es true el marcador es público
+  resultado_publicado      boolean not null default false,
   created_at               timestamptz not null default now(),
   -- Un equipo no puede jugar contra sí mismo
   constraint partidos_equipos_distintos_ck check (equipo_a_id <> equipo_b_id)
@@ -76,9 +78,11 @@ create index if not exists partidos_estado_idx
   on public.partidos (estado);
 create index if not exists partidos_fecha_hora_idx
   on public.partidos (fecha_hora);
+create index if not exists partidos_publicados_idx
+  on public.partidos (estado, resultado_publicado);
 
 comment on table public.partidos is
-  'Encuentros del torneo por categoría y fecha oficial';
+  'Encuentros del torneo por categoría y fecha oficial. Estado: programado | en_juego | finalizado. resultado_publicado controla la visibilidad del marcador.';
 
 -- ------------------------------------------------------------
 -- 4. TRIGGER · Integridad de categoría

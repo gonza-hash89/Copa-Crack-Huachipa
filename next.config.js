@@ -20,7 +20,7 @@ module.exports = {
               "default-src 'self'",
               "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.clarity.ms https://connect.facebook.net",
               "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-              "img-src 'self' data: blob: https://images.unsplash.com https://*.vercel.app https://lh3.googleusercontent.com",
+              "img-src 'self' data: blob: https: https://images.unsplash.com https://*.vercel.app https://lh3.googleusercontent.com",
               "font-src 'self' https://fonts.gstatic.com data:",
               "frame-src https://www.google.com https://www.facebook.com",
               "connect-src 'self' https://www.google-analytics.com https://*.vercel.app https://api.whatsapp.com https://wa.me",
