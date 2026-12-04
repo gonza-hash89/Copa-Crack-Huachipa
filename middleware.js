@@ -4,16 +4,17 @@ import { NextResponse } from "next/server";
  * Middleware global: auditoría + blindaje de rutas sensibles.
  * - Registra método + ruta + IP (sin datos personales) para auditar
  *   peticiones sospechosas (rastreo de bots, fuzzing de endpoints).
- * - Bloquea endpoints de debug/administración que no deben existir
- *   en producción (/api/debug*, /admin*): responde 404 genérico.
+ * - Bloquea endpoints de debug que no deben existir en producción
+ *   (/api/debug*): responde 404 genérico.
+ * - /admin NO se bloquea: es el panel de gestión del torneo
+ *   (app/admin/page.jsx), protegido por cookie HttpOnly + ADMIN_PASSWORD.
  */
 export function middleware(req) {
   const { pathname } = req.nextUrl;
 
-  // Rutas sensibles: no existen en la app; se bloquean de forma explícita
-  // para que un despliegue futuro no las exponga por accidente.
-  if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/api/debug")) {
-    log(req, 404, "blocked-sensitive-route");
+  // Endpoints de debug: no deben existir en la app
+  if (pathname.startsWith("/api/debug")) {
+    log(req, 404, "blocked-debug-route");
     return new NextResponse(JSON.stringify({ error: "No encontrado." }), {
       status: 404,
       headers: { "Content-Type": "application/json" },
